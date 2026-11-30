@@ -1,165 +1,10 @@
 import java.util.Scanner;
 
 public class Main {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        // Creamos una variable para saber si la partida a terminado
-        boolean juegoTerminado = false;
-        boolean ganado = false;
-        String posicion = "";
-        // guardar posiciones de jugadas
-        String tiradas[] = new String[9];
-        // variable para contar la ronda en la que va
-        int ronda = 0;
-        // variable para guardar o y x.
-        char marcaActual;
-        // VAriable para comprobar el turno
-        boolean turnoJugador1 = true;
-        // Inicialiszación de fila y columna
-        int fila = 0;
-        int columna = 0;
-        // Creamos el tablero
-        char tablero[][] = new char[3][3];
-
-        // Bucle para simular el tablero vació
+    public static void mostrarTablero(char tablero[][]) {
+        System.out.println("   1  2  3");
         for (int i = 0; i < tablero.length; i++) {
-            for (int j = 0; j < tablero[i].length; j++) {
-                tablero[i][j] = ' ';
-            }
-        }
-
-        // Bucle del juego hasta que termine el juego
-        while (!juegoTerminado) {
-            for (int i = 0; i < tablero.length; i++) {
-                System.out.print(i + " ");
-                for (int j = 0; j < tablero[i].length; j++) {
-                    System.out.print("[");
-                    System.out.print(tablero[i][j]);
-                    System.out.print("]");
-                }
-                System.out.println();
-            }
-            System.out.println("   0  1  2");
-
-            // Bucle de validación de posición de tirada
-            while (true) {
-                if (turnoJugador1) {
-                    System.out.print("Jugador 1: Indique la posición de su jugada ej: 0,1: ");
-                } else {
-                    System.out.print("Jugador 2: Indique la posición de su jugada ej: 0,1: ");
-                }
-
-                posicion = sc.next();
-
-                // Condicional para comprobar que se introduzca la coordenada de la forma
-                // indicada 0,1
-                if (posicion.length() != 3) {
-                    System.out.println("Debes introducir las coordenadas exactas ");
-                    continue;
-                }
-                // comprobar que el indice 1 es el de la coma
-                if (posicion.charAt(1) != ',') {
-                    System.out.println("Formato inesperado:  separa la fila y la columna con una coma ej: (0,1)");
-                    continue;
-                }
-
-                fila = (int) posicion.charAt(0) - '0'; // restamos con caracter 0 para convertir el caracter en su
-                // valor
-                // numérico ('0'-'2') (0-2)
-                columna = (int) posicion.charAt(2) - '0';
-                if (fila < 0 || fila > 2 || columna < 0 || columna > 2) {
-                    System.out.println("El valor de la posición debe estar dentro del rango 0 -2");
-                    continue;
-                }
-                boolean casillaOcupada = false;
-                for (int i = 0; i < tiradas.length; i++) {
-                    if (posicion.equals(tiradas[i])) {
-                        casillaOcupada = true;
-                    }
-                }
-
-                if (casillaOcupada) {
-                    System.out.println("Error: Debes seleccionar una casilla vacía.");
-                    continue;
-                } else {
-                    tiradas[ronda] = posicion;
-                }
-                break;
-            }
-
-            // leer posición y añadirla al tablero
-
-            if (turnoJugador1) {
-                marcaActual = 'x';
-                tablero[fila][columna] = marcaActual;
-                turnoJugador1 = false;
-            } else {
-                marcaActual = 'o';
-                tablero[fila][columna] = marcaActual;
-                turnoJugador1 = true;
-            }
-
-            // Comprobar filas para victoria
-            for (int i = 0; i < tablero.length; i++) {
-                if (tablero[i][0] == marcaActual && tablero[i][1] == marcaActual && tablero[i][2] == marcaActual) {
-                    if (marcaActual == 'x') {
-                        System.out.print("EL jugador 1 ha ganado");
-                        juegoTerminado = true;
-                        ganado = true;
-                    } else {
-                        System.out.print("El jugador 2 ha ganado");
-                        juegoTerminado = true;
-                        ganado = true;
-                    }
-                }
-
-            }
-            // Comprobar columnas para victoria
-            for (int i = 0; i < tablero.length; i++) {
-                if (tablero[0][i] == marcaActual && tablero[1][i] == marcaActual && tablero[2][i] == marcaActual) {
-                    if (marcaActual == 'x') {
-                        System.out.print("EL jugador 1 ha ganado");
-                        juegoTerminado = true;
-                        ganado = true;
-                    } else {
-                        System.out.print("El jugador 2 ha ganado");
-                        juegoTerminado = true;
-                        ganado = true;
-                    }
-                }
-
-            }
-            // comprobar diagonales
-            if (tablero[0][0] == marcaActual && tablero[1][1] == marcaActual && tablero[2][2] == marcaActual) {
-                if (marcaActual == 'x') {
-                    System.out.print("EL jugador 1 ha ganado");
-                    juegoTerminado = true;
-                    ganado = true;
-                } else {
-                    System.out.print("El jugador 2 ha ganado");
-                    juegoTerminado = true;
-                    ganado = true;
-                }
-            } else if (tablero[0][2] == marcaActual && tablero[1][1] == marcaActual && tablero[2][0] == marcaActual) {
-                if (marcaActual == 'x') {
-                    System.out.print("EL jugador 1 ha ganado");
-                    juegoTerminado = true;
-                    ganado = true;
-                } else {
-                    System.out.print("El jugador 2 ha ganado");
-                    juegoTerminado = true;
-                    ganado = true;
-                }
-            }
-            // Si no se cumple ningún condicional es empate
-            if (ronda == 8 && !ganado) {
-                System.out.print("El resultado es un empate");
-                juegoTerminado = true;
-            }
-            ronda++;
-        }
-        for (int i = 0; i < tablero.length; i++) {
-            System.out.print(i + " ");
+            System.out.print((i + 1) + " ");
             for (int j = 0; j < tablero[i].length; j++) {
                 System.out.print("[");
                 System.out.print(tablero[i][j]);
@@ -167,5 +12,164 @@ public class Main {
             }
             System.out.println();
         }
+
+    }
+
+    public static boolean comprobarVictoria(char tablero[][], char marcaTurno) {
+        for (int i = 0; i < tablero.length; i++) {
+            if (tablero[i][0] == marcaTurno && tablero[i][1] == marcaTurno && tablero[i][2] == marcaTurno) {
+                return true;
+            }
+
+        }
+
+        for (int i = 0; i < tablero.length; i++) {
+            if (tablero[0][i] == marcaTurno && tablero[1][i] == marcaTurno && tablero[2][i] == marcaTurno) {
+                return true;
+            }
+
+        }
+
+        if (tablero[0][0] == marcaTurno && tablero[1][1] == marcaTurno && tablero[2][2] == marcaTurno) {
+            return true;
+        } else if (tablero[0][2] == marcaTurno && tablero[1][1] == marcaTurno && tablero[2][0] == marcaTurno) {
+            return true;
+        }
+        return false;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        // Inicialización de variables
+
+        int fila = 1;
+        int columna = 1;
+        String posicion = "";
+        boolean repetir = true;
+        char marcaJugador1 = 'X';
+        char marcaJugador2 = 'O';
+        // Crear matriz del tablero
+        char tablero[][] = new char[3][3];
+        // Añadir valores vacíos para simular un tablero vacio
+        while (repetir) {
+            boolean juegoTerminado = false;
+            boolean turnoJugador1 = true;
+            boolean posicionValida = false;
+            String jugadas[] = new String[9];
+            int ronda = 0;
+            char marcaTurno;
+            for (int i = 0; i < tablero.length; i++) {
+                for (int j = 0; j < tablero[i].length; j++) {
+                    tablero[i][j] = ' ';
+                }
+            }
+
+            while (!juegoTerminado) {
+                // Bucle para control de errores
+                while (!posicionValida) {
+                    boolean posicionJugada = false;
+                    // Llamar al método mostrarTablero
+                    mostrarTablero(tablero);
+                    if (turnoJugador1) {
+                        System.out.print("Jugador 1, Introduzca la coordenada de su jugada (1-3,1-3): ");
+                    } else {
+                        System.out.print("Jugador 2, Introduzca la coordenada de su jugada (1-3,1-3): ");
+                    }
+
+                    posicion = sc.next();
+                    if (posicion.length() != 3) {
+                        System.out.println("Error: debes indicar una coordenada en el formato indicado (1,2)");
+                        continue;
+                    }
+                    if (posicion.charAt(1) != ',') {
+                        System.out.println("Error: debes indicar una coordenada en el formato indicado (1,2)");
+                        continue;
+                    }
+                    fila = posicion.charAt(0) - '0'; // Truco para pasar el char a entero
+                    columna = posicion.charAt(2) - '0';
+                    if (fila < 1 || fila > 3 || columna < 1 || columna > 3) {
+                        System.out.println("Error: debes indicar una coordenada en el rango de 1 a 3 (1,2)");
+                        continue;
+                    }
+
+                    for (int i = 0; i < jugadas.length; i++) {
+                        if (posicion.equals(jugadas[i])) {
+                            posicionJugada = true;
+                        }
+                    }
+
+                    if (posicionJugada) {
+                        System.out.println("Error: esa casilla está ocupada prueba otra.");
+                        continue;
+                    }
+
+                    jugadas[ronda] = posicion;
+                    break;
+                }
+
+                // comprobar el turno del jugador darle el caracter que usara y añadir la jugada
+                // al tablero
+                fila -= 1;
+                columna -= 1;
+                if (turnoJugador1) {
+                    marcaTurno = marcaJugador1;
+
+                } else {
+                    marcaTurno = marcaJugador2;
+                }
+                tablero[fila][columna] = marcaTurno;
+                // Llamar al método de victoria para comprobar si alguno de los jugadores ha
+                // ganado
+                boolean victoria = comprobarVictoria(tablero, marcaTurno);
+
+                // Si la variable victoria es true muestra el tablero y termina el juego
+                if (victoria) {
+                    mostrarTablero(tablero);
+                    if (turnoJugador1) {
+                        System.out.println("Ha ganado el jugador 1");
+                    } else {
+                        System.out.println("Ha ganado el jugador 2");
+                    }
+                    juegoTerminado = true;
+                }
+
+                // En el caso de que estén en la última ronda y no ha ganado nadie termina la
+                // partida en empate
+                if (ronda == 8 && !victoria) {
+                    mostrarTablero(tablero);
+                    System.out.println("La partida ha acabado con empate.");
+                    juegoTerminado = true;
+                }
+                ronda++;
+                // Cambio de turno al acabar cada ronda
+                turnoJugador1 = !turnoJugador1;
+            }
+
+            while (true) {
+                System.out.print("Partida terminada, desea repetir? (s/n): ");
+                String respuesta = sc.next();
+                if (respuesta.length() != 1) {
+                    System.out.println("Introduce uno de lso valores validos (s/n): ");
+                    continue;
+                }
+                char opcion = respuesta.charAt(0);
+
+                if (opcion == 's' || opcion == 'S') {
+                    repetir = true;
+                    if (marcaJugador1 == 'X') {
+                        marcaJugador1 = 'O';
+                        marcaJugador2 = 'X';
+                    } else {
+                        marcaJugador1 = 'X';
+                        marcaJugador2 = 'O';
+                    }
+                } else {
+                    System.out.println("Hasta pronto!");
+                    repetir = false;
+                }
+                break;
+            }
+        }
+
     }
 }
