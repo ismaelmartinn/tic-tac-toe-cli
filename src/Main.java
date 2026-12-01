@@ -1,6 +1,7 @@
 import java.util.Scanner;
 
 public class Main {
+    // Método para mostrar el tablero
     public static void mostrarTablero(char tablero[][]) {
         System.out.println("   1  2  3");
         for (int i = 0; i < tablero.length; i++) {
@@ -15,6 +16,7 @@ public class Main {
 
     }
 
+    // Método para comprobar victorias
     public static boolean comprobarVictoria(char tablero[][], char marcaTurno) {
         for (int i = 0; i < tablero.length; i++) {
             if (tablero[i][0] == marcaTurno && tablero[i][1] == marcaTurno && tablero[i][2] == marcaTurno) {
@@ -38,91 +40,103 @@ public class Main {
         return false;
     }
 
+    // Método para inicializar el tablero
+    public static char[][] inicializarTablero() {
+        char tablero[][] = new char[3][3];
+        for (int i = 0; i < tablero.length; i++) {
+            for (int j = 0; j < tablero[i].length; j++) {
+                tablero[i][j] = ' ';
+            }
+        }
+        return tablero;
+    }
+
+    // Método de menú de pedir posición
+    public static String pedirPosicion(char[][] tablero, boolean turnoJugador1,
+            Scanner sc) {
+        boolean posicionValida = false;
+        String posicion = "";
+        while (!posicionValida) {
+            mostrarTablero(tablero);
+            if (turnoJugador1) {
+                System.out.print("Jugador 1, Introduzca la coordenada de su jugada (1-3,1-3): ");
+            } else {
+                System.out.print("Jugador 2, Introduzca la coordenada de su jugada (1-3,1-3): ");
+            }
+
+            posicion = sc.next();
+            if (posicion.length() != 3) {
+                System.out.println("Error: debes indicar una coordenada en el formato indicado (1,2)");
+                continue;
+            }
+            if (posicion.charAt(1) != ',') {
+                System.out.println("Error: debes indicar una coordenada en el formato indicado (1,2)");
+                continue;
+            }
+            int fila = posicion.charAt(0) - '0'; // Truco para pasar el char a entero
+            int columna = posicion.charAt(2) - '0';
+            if (fila < 1 || fila > 3 || columna < 1 || columna > 3) {
+                System.out.println("Error: debes indicar una coordenada en el rango de 1 a 3 (1,2)");
+                continue;
+            }
+
+            if (tablero[fila - 1][columna - 1] != ' ') {
+                System.out.println("Error: esa casilla está ocupada, prueba otra.");
+                continue;
+            }
+
+            posicionValida = true;
+        }
+        return posicion;
+    }
+
+    // Método para preguntar si quiere jugar de nuevo
+    public static boolean preguntarRepetir(Scanner sc) {
+        while (true) {
+            System.out.print("Partida terminada, ¿desea volver a jugar? (s/n): ");
+            String respuesta = sc.next();
+            if (respuesta.length() != 1) {
+                System.out.println("Introduce uno de los valores válidos (s/n): ");
+                continue;
+            }
+            char opcion = respuesta.charAt(0);
+
+            if (opcion == 's' || opcion == 'S') {
+                return true;
+            } else {
+                System.out.println("¡Hasta pronto!");
+                return false;
+            }
+        }
+    }
+
+    // Método principal del tres en raya
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-        // Inicialización de variables
-
-        int fila = 1;
-        int columna = 1;
-        String posicion = "";
         boolean repetir = true;
         char marcaJugador1 = 'X';
         char marcaJugador2 = 'O';
-        // Crear matriz del tablero
-        char tablero[][] = new char[3][3];
-        // Añadir valores vacíos para simular un tablero vacio
         while (repetir) {
             boolean juegoTerminado = false;
             boolean turnoJugador1 = true;
-            boolean posicionValida = false;
-            String jugadas[] = new String[9];
-            int ronda = 0;
+            int numeroJugadas = 0;
             char marcaTurno;
-            for (int i = 0; i < tablero.length; i++) {
-                for (int j = 0; j < tablero[i].length; j++) {
-                    tablero[i][j] = ' ';
-                }
-            }
+            char tablero[][] = inicializarTablero();
 
             while (!juegoTerminado) {
-                // Bucle para control de errores
-                while (!posicionValida) {
-                    boolean posicionJugada = false;
-                    // Llamar al método mostrarTablero
-                    mostrarTablero(tablero);
-                    if (turnoJugador1) {
-                        System.out.print("Jugador 1, Introduzca la coordenada de su jugada (1-3,1-3): ");
-                    } else {
-                        System.out.print("Jugador 2, Introduzca la coordenada de su jugada (1-3,1-3): ");
-                    }
-
-                    posicion = sc.next();
-                    if (posicion.length() != 3) {
-                        System.out.println("Error: debes indicar una coordenada en el formato indicado (1,2)");
-                        continue;
-                    }
-                    if (posicion.charAt(1) != ',') {
-                        System.out.println("Error: debes indicar una coordenada en el formato indicado (1,2)");
-                        continue;
-                    }
-                    fila = posicion.charAt(0) - '0'; // Truco para pasar el char a entero
-                    columna = posicion.charAt(2) - '0';
-                    if (fila < 1 || fila > 3 || columna < 1 || columna > 3) {
-                        System.out.println("Error: debes indicar una coordenada en el rango de 1 a 3 (1,2)");
-                        continue;
-                    }
-
-                    for (int i = 0; i < jugadas.length; i++) {
-                        if (posicion.equals(jugadas[i])) {
-                            posicionJugada = true;
-                        }
-                    }
-
-                    if (posicionJugada) {
-                        System.out.println("Error: esa casilla está ocupada prueba otra.");
-                        continue;
-                    }
-
-                    jugadas[ronda] = posicion;
-                    break;
-                }
-
-                // comprobar el turno del jugador darle el caracter que usara y añadir la jugada
-                // al tablero
-                fila -= 1;
-                columna -= 1;
+                String posicion = pedirPosicion(tablero, turnoJugador1, sc);
+                int fila = (posicion.charAt(0) - '0') - 1; // Truco para pasar el char a entero
+                int columna = (posicion.charAt(2) - '0') - 1;
+                // Asignar la marca según el turno y colocarla en el tablero
                 if (turnoJugador1) {
                     marcaTurno = marcaJugador1;
-
                 } else {
                     marcaTurno = marcaJugador2;
                 }
                 tablero[fila][columna] = marcaTurno;
-                // Llamar al método de victoria para comprobar si alguno de los jugadores ha
-                // ganado
+
                 boolean victoria = comprobarVictoria(tablero, marcaTurno);
 
-                // Si la variable victoria es true muestra el tablero y termina el juego
                 if (victoria) {
                     mostrarTablero(tablero);
                     if (turnoJugador1) {
@@ -133,42 +147,29 @@ public class Main {
                     juegoTerminado = true;
                 }
 
-                // En el caso de que estén en la última ronda y no ha ganado nadie termina la
+                // En el caso de que estén en la última jugada y no ha ganado nadie termina la
                 // partida en empate
-                if (ronda == 8 && !victoria) {
+                if (numeroJugadas == 8 && !victoria) {
                     mostrarTablero(tablero);
                     System.out.println("La partida ha acabado con empate.");
                     juegoTerminado = true;
                 }
-                ronda++;
-                // Cambio de turno al acabar cada ronda
+                numeroJugadas++;
+                // Cambio de turno al acabar cada jugada
                 turnoJugador1 = !turnoJugador1;
             }
 
-            while (true) {
-                System.out.print("Partida terminada, desea repetir? (s/n): ");
-                String respuesta = sc.next();
-                if (respuesta.length() != 1) {
-                    System.out.println("Introduce uno de lso valores validos (s/n): ");
-                    continue;
-                }
-                char opcion = respuesta.charAt(0);
-
-                if (opcion == 's' || opcion == 'S') {
-                    repetir = true;
-                    if (marcaJugador1 == 'X') {
-                        marcaJugador1 = 'O';
-                        marcaJugador2 = 'X';
-                    } else {
-                        marcaJugador1 = 'X';
-                        marcaJugador2 = 'O';
-                    }
+            repetir = preguntarRepetir(sc);
+            if (repetir) {
+                if (marcaJugador1 == 'X') {
+                    marcaJugador1 = 'O';
+                    marcaJugador2 = 'X';
                 } else {
-                    System.out.println("Hasta pronto!");
-                    repetir = false;
+                    marcaJugador1 = 'X';
+                    marcaJugador2 = 'O';
                 }
-                break;
             }
+
         }
 
     }
